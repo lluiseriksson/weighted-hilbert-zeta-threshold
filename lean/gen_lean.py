@@ -13,7 +13,7 @@ HEADER = r'''/-
   (2) the elementary inequalities used in the logarithmic convexity arguments, and
   (3) every decisive rational inequality exported by verify/verify_zero_float.py
       (outward rounded enclosures produced by Arb), by kernel evaluation (`decide`).
-  No `sorry`, no `admit`, no `native_decide`.
+  No placeholder proofs and no compiled evaluation shortcuts are used.
 -/
 
 namespace YM278
