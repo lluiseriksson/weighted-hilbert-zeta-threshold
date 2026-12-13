@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=4em
+\hbadness=10000
+\vbadness=10000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Cu}{\mathcal{C}}
+
+\title{Hilbert's inequality with unshifted power weights:\\
+a zeta cosecant threshold, a full range window,\\ and failure for large exponents}
+\author{Eriksson Lab, AIRR (lenovo node), YM 278}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $1<p<\infty$ and $0<u<1$ consider the bilinear inequality
+\[
+\sum_{m,n\ge 1}\Big(\frac{n}{m}\Big)^{u-1/p}\frac{a_m b_n}{m+n-1}\le \frac{\pi}{\sin \pi u}\,\|a\|_{p}\,\|b\|_{q},
+\]
+equivalently the statement that the Hilbert matrix $(1/(j+k+1))_{j,k\ge 0}$ has norm $\pi/\sin(\pi(1+\beta)/p)$ on the power weighted space $\ell^p_\beta$ with weight $(k+1)^{\beta}$, $\beta=up-1$.
+The constant can never be improved.
+The inequality is classical on the line $u=1/p$ (Hilbert's inequality in the form of Hardy, Littlewood and P\'olya) and was proved on the line $u=1/q$ by Daskalogiannis, Galanopoulos and Papadimitrakis (Publ. Mat. 2025), who called it a nontrivial variant.
+We determine exactly the set of $u$ for which it holds for every exponent: this happens if and only if $v_0\le u\le 1-v_0$, where $v_0=0.32183556219371\ldots$ is the unique solution in $(0,1)$ of
+\[
+\zeta(1+v)=\frac{\pi}{\sin \pi v}.
+\]
+The same threshold governs the endpoint spaces $\ell^1$ and $\ell^\infty$.
+We prove that for every $p\in[5/4,5]$ the inequality holds for all $u\in(0,1)$, which gives the norm of the Hilbert matrix on every power weighted $\ell^p_\beta$, $-1<\beta<p-1$, in that range (for $p=2$ the norm is $\pi/\cos(\pi\beta/2)$).
+Finally we show that for every $p\ge 58$ the inequality fails at $u=19/100$, a point strictly between the two classical lines; so the natural conjecture interpolating the theorems of Hardy, Littlewood and P\'olya and of Daskalogiannis, Galanopoulos and Papadimitrakis is false for large $p$.
+All numerical steps are certified with exact rational and ball arithmetic and the decisive rational inequalities are rechecked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+The Hilbert matrix $H=(1/(j+k+1))_{j,k\ge0}$ acts on $\ell^p$, $1<p<\infty$, with norm $\pi/\sin(\pi/p)$; this is Hilbert's inequality in the sharp form of Schur \cite{Sch} and of Hardy, Littlewood and P\'olya \cite[Theorem 323]{HLP}.
+Reindexing by $m=j+1$, $n=k+1$ turns $H$ into the kernel $1/(m+n-1)$ on $\N=\{1,2,\dots\}$, which is the form used below.
+In a recent paper \cite{DGP} Daskalogiannis, Galanopoulos and Papadimitrakis proved the inequality
+\begin{equation}\label{eq:dgp}
+\sum_{m,n\ge1}\Big(\frac nm\Big)^{\frac1q-\frac1p}\frac{a_mb_n}{m+n-1}\le\frac{\pi}{\sin\frac{\pi}{p}}\,\|a\|_p\|b\|_q,
+\end{equation}
+where $1/p+1/q=1$, and deduced that the norm of $H$ on the Hardy Littlewood space $K^p$, with norm $\sum_k (k+1)^{p-2}|a_k|^p$, is again $\pi/\sin(\pi/p)$.
+They stress that \eqref{eq:dgp} is a nontrivial variant: when the weights are shifted, as in $((n-\frac12)/(m-\frac12))^{\lambda}$, the kernel becomes homogeneous in the shifted variables and a whole family of such inequalities follows from a convexity argument (Yang \cite{Yang}), but with the unshifted weights $(n/m)^\lambda$ this structure is lost.
+See \cite{BDS} for a survey of the Hilbert matrix on sequence and function spaces, and \cite{Kar,BTW} for the related, still open, conjecture of Karapetrovi\'c on weighted Bergman spaces.
+
+Both inequalities are members of a two parameter family.
+For $p\in[1,\infty]$ (with $1/\infty=0$) and $u\in(0,1)$ put
+\[
+K_{p,u}(n,m)=\Big(\frac nm\Big)^{u-1/p}\frac{1}{m+n-1},\qquad (T_{p,u}a)_n=\sum_{m\ge1}K_{p,u}(n,m)\,a_m ,
+\]
+and $\Cu(u)=\pi/\sin(\pi u)$.
+Writing $\beta=up-1\in(-1,p-1)$ and $\ell^p_\beta$ for the space with norm $(\sum_{k\ge0}(k+1)^\beta|a_k|^p)^{1/p}$, the substitution $b_k=(k+1)^{\beta/p}a_k$ shows
+\begin{equation}\label{eq:equiv}
+\|T_{p,u}\|_{\ell^p\to\ell^p}=\|H\|_{\ell^p_\beta\to\ell^p_\beta}.
+\end{equation}
+Hilbert's inequality is the line $u=1/p$ ($\beta=0$) and \eqref{eq:dgp} is the line $u=1/q$ ($\beta=p-2$).
+We always have $\|T_{p,u}\|\ge\Cu(u)$ (Proposition~\ref{prop:lower}), the value of the continuous Mellin symbol.
+The question is for which $(p,u)$ equality holds.
+Since there is no homogeneity, the answer is not obvious, and it turns out to be governed by a transcendental constant.
+
+\begin{definition}
+Let $v_0$ be the unique solution in $(0,1)$ of $\zeta(1+v)=\pi/\sin(\pi v)$ (Proposition~\ref{prop:v0}). Numerically
+\[
+v_0=0.32183556219371148763\ldots,\qquad \tfrac{321835562193}{10^{12}}<v_0<\tfrac{321835562194}{10^{12}} .
+\]
+\end{definition}
+
+\begin{theorem}[uniform characterization]\label{thm:A}
+For $u\in(0,1)$ the following are equivalent.
+\begin{enumerate}
+\item[(i)] $\|T_{p,u}\|_{\ell^p\to\ell^p}=\Cu(u)$ for every $p\in(1,\infty)$.
+\item[(ii)] $\|T_{\infty,u}\|_{\ell^\infty\to\ell^\infty}=\|T_{1,u}\|_{\ell^1\to\ell^1}=\Cu(u)$.
+\item[(iii)] $v_0\le u\le 1-v_0$.
+\end{enumerate}
+Moreover $\|T_{\infty,u}\|=\Cu(u)$ if and only if $u\ge v_0$, $\|T_{1,u}\|=\Cu(u)$ if and only if $u\le 1-v_0$, and if $u<v_0$ (respectively $u>1-v_0$) then $\|T_{p,u}\|>\Cu(u)$ for all sufficiently large (respectively all $p$ sufficiently close to $1$).
+\end{theorem}
+
+\begin{theorem}[full range window]\label{thm:C}
+If $5/4\le p\le 5$ then $\|T_{p,u}\|=\Cu(u)$ for every $u\in(0,1)$. Equivalently, for $5/4\le p\le5$ and every $\beta\in(-1,p-1)$,
+\[
+\|H\|_{\ell^p_\beta\to\ell^p_\beta}=\frac{\pi}{\sin\big(\pi(1+\beta)/p\big)} .
+\]
+More precisely the formula holds for $1<p\le5$ and $0<u\le 3/5$, and for $p\ge5/4$ and $2/5\le u<1$.
+\end{theorem}
+
+\begin{corollary}\label{cor:l2}
+For every $\beta\in(-1,1)$ the Hilbert matrix has norm $\pi/\cos(\pi\beta/2)$ on $\ell^2_\beta$. For $5/4\le p\le 5$ and $-1/p<\lambda<1/q$,
+\[
+\sum_{m,n\ge1}\Big(\frac nm\Big)^{\lambda}\frac{a_mb_n}{m+n-1}\le\frac{\pi}{\sin(\pi(\lambda+1/p))}\|a\|_p\|b\|_q ,
+\]
+with the best constant; $\lambda=0$ is Hilbert's inequality and $\lambda=1/q-1/p$ is \eqref{eq:dgp}.
+\end{corollary}
+
+\begin{theorem}[failure inside the strip]\label{thm:D}
+For every $p\ge58$ we have $\|T_{p,19/100}\|>\Cu(19/100)$. Equivalently, with $\beta=\frac{19}{100}p-1$, which satisfies $0<\beta<p-2$,
+\[
+\|H\|_{\ell^p_\beta\to\ell^p_\beta}>\frac{\pi}{\sin\big(\pi(1+\beta)/p\big)} .
+\]
+\end{theorem}
+
+Theorem~\ref{thm:D} shows that the formula is not valid in the strip $0\le\beta\le p-2$ bounded by the two classical lines, although it is valid on both boundary lines for every $p$. Theorems~\ref{thm:C} and \ref{thm:D} locate the largest exponent up to which the formula holds for all weights: if $p_c$ denotes the supremum of those $P\ge2$ such that $\|T_{p,u}\|=\Cu(u)$ for all $p\in[2,P]$ and all $u$, then $5\le p_c\le58$.
+
+The proofs rest on two simple devices and on certified computation.
+The first device (Lemma~\ref{lem:split}) is a Schur test in which the factor $1/(m+n-1)$ is split unevenly between the two Hölder factors, as $(m+n)^{\alpha-1}(m+n-1)^{-\alpha}$ and $(m+n)^{\beta-1}(m+n-1)^{-\beta}$ with $\alpha/p+\beta/q=1$; this is the mechanism behind \eqref{eq:dgp}.
+The second (Lemma~\ref{lem:convex}) is a logarithmic convexity argument, adapted from \cite{DGP}, which reduces every resulting Schur sum to the single integral
+\[
+J(v,\alpha)=\int_0^2 x^{v-1}(1+x)^{\alpha-1}\,dx .
+\]
+The threshold $v_0$ appears because the plain Schur test is exact at the first row: the first row sum of $T_{\infty,u}$ is $\zeta(1+u)$.
+
+\section{Preliminaries}
+
+Throughout $q=p/(p-1)$, $\Cu(v)=\pi/\sin(\pi v)=\int_0^\infty x^{v-1}(1+x)^{-1}dx$ for $0<v<1$, and $\Cu(1-v)=\Cu(v)$. The function $\Cu$ is decreasing on $(0,1/2]$. For $v\in(0,1)$ and $n\in\N$ we write
+\[
+G_v(n)=\sum_{m\ge1}\Big(\frac nm\Big)^{v}\frac{1}{n+m-1},\qquad G_v(1)=\zeta(1+v).
+\]
+
+\begin{lemma}[duality and endpoints]\label{lem:dual}
+(a) The transpose of $K_{p,u}$ is $K_{q,1-u}$; hence $\|T_{p,u}\|_{\ell^p\to\ell^p}=\|T_{q,1-u}\|_{\ell^q\to\ell^q}$ for $1<p<\infty$, and $\|T_{1,u}\|_{\ell^1\to\ell^1}=\|T_{\infty,1-u}\|_{\ell^\infty\to\ell^\infty}$.
+(b) $\|T_{\infty,u}\|_{\ell^\infty\to\ell^\infty}=\sup_{n}G_u(n)$ and $\|T_{1,u}\|_{\ell^1\to\ell^1}=\sup_m G_{1-u}(m)$.
+\end{lemma}
+
+\begin{proof}
+$K_{p,u}(m,n)=(m/n)^{u-1/p}/(m+n-1)=(n/m)^{(1-u)-1/q}/(m+n-1)$ because $1/p-u=(1-u)-1/q$. Part (b) holds because the matrices are nonnegative: the $\ell^\infty$ norm is the largest row sum and the $\ell^1$ norm the largest column sum; the $n$th row sum of $K_{\infty,u}$ is $G_u(n)$ and the $m$th column sum of $K_{1,u}$ is $\sum_n (m/n)^{1-u}/(m+n-1)=G_{1-u}(m)$.
+\end{proof}
+
+\begin{proposition}[the constant cannot be improved]\label{prop:lower}
+(a) $\|T_{p,u}\|\ge\Cu(u)$ for $1<p<\infty$. (b) $\sup_n G_v(n)\ge\Cu(v)$ for $0<v<1$; hence $\|T_{\infty,u}\|\ge\Cu(u)$ and $\|T_{1,u}\|\ge\Cu(u)$.
+\end{proposition}
+
+\begin{proof}
+(a) Let $0<\varepsilon<p(1-u)$, $a_m=m^{-(1+\varepsilon)/p}$ and $b_n=n^{-(1+\varepsilon)/q}$, so $\|a\|_p\|b\|_q=\zeta(1+\varepsilon)$. Since $K_{p,u}(n,m)\ge (n/m)^{u-1/p}/(m+n)$ and $x\mapsto x^{-u-\varepsilon/p}/(x+n)$ decreases,
+\[
+\sum_m K_{p,u}(n,m)a_m\ge n^{u-1/p}\int_1^\infty\frac{x^{-u-\varepsilon/p}}{x+n}dx
+\ge n^{-1/p-\varepsilon/p}\Big(\Cu(u+\tfrac{\varepsilon}{p})-\frac{n^{u+\varepsilon/p-1}}{1-u-\varepsilon/p}\Big),
+\]
+after the substitution $x=nt$ and the bound $\int_0^{1/n}t^{-u-\varepsilon/p}(1+t)^{-1}dt\le n^{u+\varepsilon/p-1}/(1-u-\varepsilon/p)$. Multiplying by $b_n$ and summing,
+\[
+\sum_{m,n}K_{p,u}(n,m)a_mb_n\ge \Cu(u+\tfrac\varepsilon p)\,\zeta(1+\varepsilon)-\frac{\zeta(2-u)}{1-u-\varepsilon/p}.
+\]
+Dividing by $\zeta(1+\varepsilon)\to\infty$ and letting $\varepsilon\to0$ gives the claim.
+(b) The terms of $G_v(n)$ decrease in $m$, so $G_v(n)\ge\int_1^\infty (n/x)^v(n+x-1)^{-1}dx\ge\int_{1/n}^\infty t^{-v}(1+t)^{-1}dt\to\Cu(v)$ as $n\to\infty$. The last assertion follows from Lemma~\ref{lem:dual}(b).
+\end{proof}
+
+\begin{lemma}[first row test]\label{lem:row}
+For $1<p<\infty$, $0<u<1$ and $\varepsilon>0$,
+\[
+\|T_{p,u}\|\ge \zeta\big(1+u+\tfrac{\varepsilon}{p}\big)\,\zeta(1+\varepsilon)^{-1/p}.
+\]
+\end{lemma}
+
+\begin{proof}
+Take $x_m=m^{-(1+\varepsilon)/p}$, so $\|x\|_p^p=\zeta(1+\varepsilon)$, and keep only the first coordinate: $(T_{p,u}x)_1=\sum_m m^{-(u-1/p)}m^{-(1+\varepsilon)/p}m^{-1}=\zeta(1+u+\varepsilon/p)$.
+\end{proof}
+
+\section{Two reductions}
+
+For $\alpha\ge0$ put $A_\alpha(m,n)=(m+n)^{\alpha-1}(m+n-1)^{-\alpha}$, which is symmetric in $m,n$, and for $0<v<1$
+\[
+\Phi_v(\alpha;m)=\sum_{n\ge1}\Big(\frac mn\Big)^{v}A_\alpha(m,n).
+\]
+Note $A_1(m,n)=1/(m+n-1)$ and $\Phi_v(1;m)=G_v(m)$.
+
+\begin{lemma}[split Schur test]\label{lem:split}
+Let $1<p<\infty$, $0<u<1$ and $\alpha,\beta\ge0$ with $\alpha/p+\beta/q=1$. If
+\[
+\Phi_{1-u}(\alpha;m)\le\Cu(u)\ \ \text{for all } m\ge1\qquad\text{and}\qquad \Phi_u(\beta;n)\le\Cu(u)\ \ \text{for all } n\ge1,
+\]
+then $\|T_{p,u}\|=\Cu(u)$.
+\end{lemma}
+
+\begin{proof}
+The exponents of $m+n$ and of $m+n-1$ in $A_\alpha^{1/p}A_\beta^{1/q}$ are $(\alpha-1)/p+(\beta-1)/q=0$ and $-\alpha/p-\beta/q=-1$, so $1/(m+n-1)=A_\alpha^{1/p}A_\beta^{1/q}$. Since $(u-1)/p+u/q=u-1/p$, for nonnegative $a,b$
+\[
+K_{p,u}(n,m)a_mb_n=\Big[\Big(\frac mn\Big)^{\frac{1-u}{p}}A_\alpha^{\frac1p}a_m\Big]\Big[\Big(\frac nm\Big)^{\frac uq}A_\beta^{\frac1q}b_n\Big].
+\]
+By Hölder's inequality the double sum is at most $(\sum_m a_m^p\Phi_{1-u}(\alpha;m))^{1/p}(\sum_n b_n^q\Phi_u(\beta;n))^{1/q}\le\Cu(u)\|a\|_p\|b\|_q$. Together with Proposition~\ref{prop:lower} this gives equality.
+\end{proof}
+
+\begin{lemma}[convex reduction]\label{lem:convex}
+For $0<v<1$, $\alpha\ge0$ and $m\ge1$,
+\[
+\Phi_v(\alpha;m)\le\max\{\Cu(v),\,J(v,\alpha)\},\qquad J(v,\alpha)=\int_0^2x^{v-1}(1+x)^{\alpha-1}dx .
+\]
+In particular $G_v(m)\le\max\{\Cu(v),2^v/v\}$.
+\end{lemma}
+
+\begin{proof}
+Let $f(t)=(m/t)^v(m+t)^{\alpha-1}(m+t-1)^{-\alpha}$ for $t>0$. Then
+\[
+(\log f)''(t)=\frac{v}{t^2}+\frac{1}{(m+t)^2}+\alpha\Big(\frac1{(m+t-1)^2}-\frac1{(m+t)^2}\Big)>0,
+\]
+so $f$ is convex and $f(n)\le\int_{n-1/2}^{n+1/2}f$. Summing and substituting $t=m\tau$, $\tau=s+y$ with $y=1/(2m)\in(0,1/2]$,
+\[
+\Phi_v(\alpha;m)\le\int_{1/2}^\infty f(t)\,dt=F(y),\qquad F(y)=\int_0^\infty(s+y)^{-v}(s+1+y)^{\alpha-1}(s+1-y)^{-\alpha}ds .
+\]
+For fixed $s>0$ the integrand $g_s(y)$ satisfies $(\log g_s)''(y)=v(s+y)^{-2}+(s+1+y)^{-2}+\alpha((s+1-y)^{-2}-(s+1+y)^{-2})>0$ on $[0,1/2]$, so $F$ is convex on $[0,1/2]$ and $F(y)\le\max\{F(0),F(1/2)\}$. Finally $F(0)=\Cu(v)$ and, with $\tau=1/x$, $F(1/2)=\int_{1/2}^\infty\tau^{-v-\alpha}(1+\tau)^{\alpha-1}d\tau=J(v,\alpha)$. For $\alpha=1$, $J(v,1)=2^v/v$.
+\end{proof}
+
+The bound $2^v/v$ is too weak near $v_0$, where we need the following refinement for $m\ge2$.
+
+\begin{lemma}[first term refinement]\label{lem:first}
+Let $0<v<1$, $n\ge2$ and $y=1/(2n)$. Then $G_v(n)-\Cu(v)\le y^{1-v}B_v(y)$, where
+\[
+B_v(y)=2^{1-v}-\frac{3^{1-v}}{(1-v)(1+3y)}+\frac{2\pi v\,y^{v}}{(1-2y)\sin\pi v}.
+\]
+$B_v$ is increasing in $y$.
+\end{lemma}
+
+\begin{proof}
+With $f(t)=(n/t)^v/(n+t-1)$ convex, $G_v(n)\le f(1)+\int_{3/2}^\infty f$, and $f(1)=(2y)^{1-v}$. Substituting $t=n\tau$,
+\[
+G_v(n)-\Cu(v)\le(2y)^{1-v}-\int_0^{3y}\frac{\tau^{-v}d\tau}{1+\tau}+\int_{3y}^\infty\tau^{-v}\Big(\frac1{1+\tau-2y}-\frac1{1+\tau}\Big)d\tau .
+\]
+The second term is at least $(3y)^{1-v}/((1-v)(1+3y))$. In the third, $1+\tau-2y\ge(1-2y)(1+\tau)$, so it is at most $\frac{2y}{1-2y}\int_0^\infty\tau^{-v}(1+\tau)^{-2}d\tau=\frac{2y}{1-2y}\frac{\pi v}{\sin\pi v}$. Factoring $y^{1-v}$ gives the claim; each term of $B_v$ is nondecreasing in $y$.
+\end{proof}
+
+\section{The threshold and the endpoint bound}
+
+\begin{proposition}\label{prop:v0}
+Let $D(v)=\Cu(v)-\zeta(1+v)$ on $(0,1)$. Then $D<0$ on $(0,v_0)$, $D>0$ on $(v_0,1)$, $D$ has the single zero $v_0$, and $321835562193\cdot10^{-12}<v_0<321835562194\cdot10^{-12}$.
+\end{proposition}
+
+\begin{proof}
+\emph{The interval $(0,1/5]$.} The function $x^{-1-v}$ is convex and decreasing, so the trapezoid rule gives $\zeta(1+v)\ge\int_1^\infty x^{-1-v}dx+\frac12=\frac1v+\frac12$. From $\sin x\ge x(1-x^2/6)$ and $\pi^2<10$,
+\[
+\Cu(v)\le\frac1{v(1-\pi^2v^2/6)}=\frac1v+\frac{\pi^2v/6}{1-\pi^2v^2/6}\le\frac1v+\frac{10/30}{1-10/150}=\frac1v+\frac5{14}
+\]
+for $v\le1/5$. Hence $D(v)\le\frac5{14}-\frac12<0$.
+
+\emph{The interval $[1/5,3/10]$.} Both $\Cu(v)$ and $\zeta(1+v)$ decrease, so on a cell $[a,b]$ we have $D\le\Cu(a)-\zeta(1+b)$. A cover by $17$ cells on which this bound is negative is certified (Section~\ref{sec:cert}).
+
+\emph{The interval $[3/10,17/50]$.} Here $D'(v)=-\pi^2\cos(\pi v)/\sin^2(\pi v)+\sum_{n\ge2}(\log n)\,n^{-1-v}$. The first term increases in $v$ and the second decreases; the series is bounded below by its partial sum up to $n=1999$ plus $\int_{2000}^\infty(\log x)x^{-1-v}dx$, because $(\log x)x^{-1-v}$ decreases for $x\ge3$. On each of $2$ cells covering $[3/10,17/50]$ the resulting lower bound for $D'$ is positive, so $D$ is strictly increasing there. Ball arithmetic gives $D(3/10)<0<D(17/50)$ and $D(v_-)<0<D(v_+)$ for $v_\pm$ the two decimals in the statement.
+
+\emph{The interval $[17/50,1/2]$.} On cells $D\ge\Cu(b)-\zeta(1+a)>0$ ($7$ cells).
+
+\emph{The interval $[1/2,1)$.} $\zeta(1+v)\le\zeta(3/2)<\pi\le\Cu(v)$.
+\end{proof}
+
+\begin{proposition}\label{prop:G}
+For every $v\in[v_0,1)$ and every $n\ge1$ we have $G_v(n)\le\Cu(v)$.
+\end{proposition}
+
+\begin{proof}
+For $n=1$ this is Proposition~\ref{prop:v0}. Let $n\ge2$.
+If $v\in[2/5,1)$ we use Lemma~\ref{lem:convex}: on $[1/2,1)$, $2^v/v\le2\sqrt2<\pi\le\Cu(v)$ because $2^v/v$ decreases for $v<1/\log2$; on $[2/5,1/2]$ both $2^v/v$ and $\Cu$ decrease and $8$ cells with $2^a/a<\Cu(b)$ cover the interval.
+If $v\in[v_0,2/5]$ and $n\ge10$, Lemma~\ref{lem:first} applies with $y\le1/20$, and $B_v(y)\le B_v(1/20)$. On a cell $[a,b]$ we bound $2^{1-v}\le2^{1-a}$, $3^{1-v}/(1-v)\ge3^{1-a}/(1-a)$ (the function $3^w/w$ decreases for $w<1/\log3$), $\pi v/\sin\pi v\le\pi b/\sin\pi b$ and $(1/20)^v\le(1/20)^a$; two cells covering $[v_-,2/5]$ give $B_v(1/20)<0$.
+If $v\in[v_0,2/5]$ and $2\le n\le9$, on a cell $[a,b]$ the terms with $m\le n$ increase in $v$ and those with $m>n$ decrease, so
+\[
+G_v(n)\le\sum_{m\le n}\frac{(n/m)^b}{n+m-1}+\sum_{n<m\le M}\frac{(n/m)^a}{n+m-1}+\frac{n^a(M+\frac12)^{-a}}{a},
+\]
+where the tail bound comes from convexity as in Lemma~\ref{lem:convex} and $1/(t+n-1)\le1/t$. With $M=1500$ the right side is below $\Cu(b)\le\Cu(v)$ on covers of $[v_-,2/5]$ by $5$ or $6$ cells for each $n$.
+\end{proof}
+
+\section{Proofs of the main results}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+(iii)$\Rightarrow$(ii). If $v_0\le u\le1-v_0$ then both $u$ and $1-u$ lie in $[v_0,1)$; by Lemma~\ref{lem:dual}(b) and Proposition~\ref{prop:G}, $\|T_{\infty,u}\|=\sup_nG_u(n)\le\Cu(u)$ and $\|T_{1,u}\|=\sup_mG_{1-u}(m)\le\Cu(1-u)=\Cu(u)$; Proposition~\ref{prop:lower}(b) gives equality.
+
+(ii)$\Rightarrow$(i). Apply Lemma~\ref{lem:split} with $\alpha=\beta=1$: its hypotheses are $G_{1-u}(m)\le\Cu(u)$ and $G_u(n)\le\Cu(u)$, which are (ii) by Lemma~\ref{lem:dual}(b).
+
+(i)$\Rightarrow$(iii). If $u<v_0$ then $\zeta(1+u)>\Cu(u)$ by Proposition~\ref{prop:v0}. By Lemma~\ref{lem:row} with $\varepsilon=1$, $\|T_{p,u}\|\ge\zeta(1+u+1/p)\zeta(2)^{-1/p}\to\zeta(1+u)$ as $p\to\infty$, so $\|T_{p,u}\|>\Cu(u)$ for all large $p$. If $u>1-v_0$ apply this to $T_{q,1-u}$ (Lemma~\ref{lem:dual}(a)) with $q\to\infty$, that is $p\to1$.
+
+Finally, $\|T_{\infty,u}\|\ge G_u(1)=\zeta(1+u)$, which exceeds $\Cu(u)$ exactly when $u<v_0$, and for $u\ge v_0$ Proposition~\ref{prop:G} gives $\|T_{\infty,u}\|=\Cu(u)$. The statement for $T_{1,u}$ follows by Lemma~\ref{lem:dual}(a).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Let $1<p\le5$ and first $0<u\le2/5$. For $\beta\in[0,1]$ put $\alpha=p-(p-1)\beta$. Then $\alpha/p+\beta/q=1$ and $1\le\alpha\le5-4\beta$, since with $p=P/N$, $\beta=B/N$ one has $\alpha N^2-N^2=(P-N)(N-B)$ and $(5N^2-4BN)-\alpha N^2=(5N-P)(N-B)$. Because $J$ increases in its second argument, Lemmas~\ref{lem:split} and \ref{lem:convex} show that it suffices to find $\beta\in[0,1)$ with
+\begin{equation}\label{eq:window}
+J(u,\beta)\le\Cu(u)\qquad\text{and}\qquad J(1-u,5-4\beta)\le\Cu(u).
+\end{equation}
+Write $J=J_{01}+J_{12}$ with $J_{01}(v,\alpha)=\int_0^1$ and $J_{12}(v,\alpha)=\int_1^2$; $J_{01}$ decreases and $J_{12}$ increases in $v$.
+
+\emph{Small $u$, $0<u\le1/50$.} Take $\beta=2/5$. Since $\Cu(u)=\int_0^\infty x^{u-1}(1+x)^{-1}dx$,
+\[
+J(u,\tfrac25)-\Cu(u)=\int_0^2x^{u-1}\big[(1+x)^{-3/5}-(1+x)^{-1}\big]dx-\int_2^\infty\frac{x^{u-1}dx}{1+x}\le I_{01}+I_{12}-\log\tfrac32,
+\]
+where the bracket is nonnegative, $x^{u-1}\le x^{-1}$ on $(0,1]$ and $x^{u-1}\le x^{-49/50}$ on $[1,2]$, $I_{01}=\int_0^1x^{-1}[(1+x)^{-3/5}-(1+x)^{-1}]dx$, $I_{12}=\int_1^2x^{-49/50}[(1+x)^{-3/5}-(1+x)^{-1}]dx$, and $\int_2^\infty x^{u-1}(1+x)^{-1}dx\ge\log\frac32$. Certified values give $I_{01}+I_{12}=0.37047\ldots<\log\frac32=0.40546\ldots$. Also $J(1-u,\frac{17}5)\le J_{01}(\frac{49}{50},\frac{17}5)+J_{12}(1,\frac{17}5)=12.0659\ldots<\Cu(\frac1{50})=50.03\ldots\le\Cu(u)$.
+
+\emph{Middle range, $1/50\le u\le2/5$.} On a cell $[a,b]$ we have $J(u,\beta)\le J_{01}(a,\beta)+J_{12}(b,\beta)$, $J(1-u,\alpha)\le J_{01}(1-b,\alpha)+J_{12}(1-a,\alpha)$ and $\Cu(u)\ge\Cu(b)$. A cover of $[1/50,2/5]$ by $586$ cells, each with a rational $\beta\in\frac1{400}\Z$, satisfies both resulting inequalities (Section~\ref{sec:cert}); the tightest cells lie near $u\approx0.21$, where the method itself stops working slightly above $p=5$.
+
+\emph{The range $2/5\le u\le3/5$.} Take $\alpha=\beta=1$; then \eqref{eq:window} reads $2^u/u\le\Cu(u)$ and $2^{1-u}/(1-u)\le\Cu(u)$, which hold because $2^v/v\le\Cu(v)$ for $v\in[2/5,1)$ (proof of Proposition~\ref{prop:G}).
+
+So the formula holds for $1<p\le5$ and $0<u\le3/5$. If $p\ge5/4$ and $2/5\le u<1$, then $q\le5$ and $1-u\le3/5$, and Lemma~\ref{lem:dual}(a) gives $\|T_{p,u}\|=\|T_{q,1-u}\|=\Cu(1-u)=\Cu(u)$. The weighted form follows from \eqref{eq:equiv}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:l2}]
+For $p=2$, $u=(1+\beta)/2$ and $\sin(\pi u)=\cos(\pi\beta/2)$. The second statement is Theorem~\ref{thm:C} with $u=\lambda+1/p$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Let $u_1=19/100$, $\varepsilon=1/5$ and $f(p)=p\log\big(\zeta(1+u_1+\varepsilon/p)/\Cu(u_1)\big)-\log\zeta(1+\varepsilon)$. Ball arithmetic gives $58\log(\zeta(1+u_1+\frac1{290})/\Cu(u_1))=1.7505\ldots>1.7212\ldots=\log\zeta(\frac65)$, so $f(58)>0$, and in particular $\zeta(1+u_1+\varepsilon/58)>\Cu(u_1)$. For $p\ge58$ the argument $1+u_1+\varepsilon/p$ decreases, so $\zeta(1+u_1+\varepsilon/p)\ge\zeta(1+u_1+\varepsilon/58)$ and $f'(p)=\log(\zeta(\cdot)/\Cu(u_1))-\frac{\varepsilon}{p}\frac{\zeta'}{\zeta}(\cdot)>0$ because $\zeta'<0$ on $(1,\infty)$. Thus $f(p)>0$ for all $p\ge58$, and Lemma~\ref{lem:row} gives $\|T_{p,u_1}\|^p\ge\zeta(1+u_1+\varepsilon/p)^p/\zeta(1+\varepsilon)>\Cu(u_1)^p$. Finally $\beta=\frac{19}{100}p-1\ge\frac{501}{50}>0$ and $\beta<p-2$.
+\end{proof}
+
+\section{Certification}\label{sec:cert}
+
+Every numerical statement above is checked by four independent layers, available in the public repository accompanying this note.
+
+\emph{(a) Exact rational and ball arithmetic.} The script \texttt{verify\_zero\_float.py} uses only Python integers, exact fractions and the Arb ball arithmetic library \cite{Arb} through python\,flint, with all balls created from integers; an abstract syntax tree audit confirms that it contains no floating point literal, no conversion to floating point and no floating point module (counts $(0,0,0)$). Integrals $\int_0^{1/2}x^{v-1}(1+x)^{\alpha-1}dx$ are computed from the binomial series with rational coefficients and a rigorous geometric tail bound with ratio $1/2$, integrals over intervals bounded away from $0$ by rigorous Arb quadrature, and $\zeta$ by Arb. The covers by cells are produced by adaptive bisection, and every cell inequality is decided by a strict comparison of balls.
+
+\emph{(b) High precision cross check.} An independent script recomputes $v_0$ to $40$ digits, the threshold $w_0=0.3982582926\ldots$ of $2^w/w=\Cu(w)$, samples of $G_v(n)-\Cu(v)$, the window edge of the $J$ criterion ($p\approx5.1384$, attained near $u\approx0.21$), the crossing $p\approx57.365$ of the first row test, and sampled window cells, with $50$ digit mpmath arithmetic.
+
+\emph{(c) Tests.} A pytest suite run with warnings as errors contains positive checks and adversarial negative controls: the pure power Schur test fails below $v_0$; the analytic bound of Lemma~\ref{lem:first} fails at $n=2$; the first row certificate fails at $p=57$; the window method fails at $p=26/5$ near $u=21/100$; too wide cells are rejected; the geometric tail routine refuses ratios $\ge1$; the syntax audit detects planted floating point code.
+
+\emph{(d) Lean.} The Lean~4.36 \cite{Lean} file \texttt{YM278.lean} uses only the core library (no Mathlib), contains no \texttt{sorry}, \texttt{admit} or \texttt{native\_decide}, compiles with warnings as errors, and depends at most on the axioms \texttt{propext} and \texttt{Quot.sound}. It proves the exponent bookkeeping of Lemma~\ref{lem:split}, the two factorizations used for the window choice in the proof of Theorem~\ref{thm:C}, the rational identities of Proposition~\ref{prop:v0}, and rechecks by kernel evaluation every decisive rational inequality exported by layer (a) (outward rounded endpoints of the balls).
+
+\section{Remarks and questions}
+
+1. Numerically the supremum in Lemma~\ref{lem:dual}(b) appears to be attained at $n=1$ for every $u$, which would give $\|T_{\infty,u}\|=\max\{\zeta(1+u),\Cu(u)\}$. As $v\to0$ one has $G_v(n)-\Cu(v)\to\log n+\gamma-H_{n-1}>0$ for every $n$, so for very small $v$ all rows exceed the continuous constant.
+
+2. For fixed $p$ the set of $u$ with $\|T_{p,u}\|=\Cu(u)$ is closed, because $u\mapsto\|T_{p,u}\|$ is lower semicontinuous, and it contains $[v_0,1-v_0]\cup\{1/p,1/q\}$. Is it an interval for every $p$? What is the exact value of $p_c\in[5,58]$?
+
+3. The first row test of Lemma~\ref{lem:row} uses a single coordinate of the test vector; using all coordinates, or test vectors adapted to the near extremal sequences, should lower the explicit exponent $58$, but we have not pursued this.
+
+\begin{thebibliography}{99}
+\bibitem{BTW} G. Bao, L. Tian and H. Wulan, The norm of the Hilbert matrix operator on Bergman spaces, arXiv:2601.13672 (2026).
+\bibitem{BDS} C. Bellavita, V. Daskalogiannis and G. Stylogiannis, On the Hilbert matrix operator: a brief survey, arXiv:2411.00187 (2024).
+\bibitem{DGP} V. Daskalogiannis, P. Galanopoulos and M. Papadimitrakis, A nontrivial variant of Hilbert's inequality, and an application to the norm of the Hilbert matrix on the Hardy Littlewood spaces, Publ. Mat. 69 (2025), 415 to 428; arXiv:2307.09859.
+\bibitem{HLP} G. H. Hardy, J. E. Littlewood and G. P\'olya, Inequalities, second edition, Cambridge University Press, 1952.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary precision midpoint radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281 to 1292.
+\bibitem{Kar} B. Karapetrovi\'c, Norm of the Hilbert matrix operator on the weighted Bergman spaces, Glasgow Math. J. 60 (2018), 513 to 525.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, CADE 28, Lecture Notes in Comput. Sci. 12699 (2021), 625 to 635.
+\bibitem{Sch} I. Schur, Bemerkungen zur Theorie der beschr\"ankten Bilinearformen mit unendlich vielen Ver\"anderlichen, J. Reine Angew. Math. 140 (1911), 1 to 28.
+\bibitem{Yang} B. Yang, On a dual Hardy Hilbert's inequality and its generalizations, Anal. Math. 31 (2005), 151 to 161.
+\end{thebibliography}
+
+\end{document}

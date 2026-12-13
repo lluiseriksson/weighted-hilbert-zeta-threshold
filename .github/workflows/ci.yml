@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Layer (a) exact rationals and Arb balls
+        run: |
+          python -u verify/verify_zero_float.py | tee a.log
+          grep -q "^ALL_PASS" a.log
+          grep -q "^AST (0, 0, 0)" a.log
+      - name: Certificates reproduce and Lean file is in sync
+        run: |
+          python lean/gen_lean.py
+          git diff --exit-code certs/certificates.json lean/YM278.lean
+      - name: Layer (b) 50 digit cross check
+        run: |
+          python -u verify/hp_check.py | tee b.log
+          grep -q "^HP_ALL_PASS" b.log
+      - name: Layer (c) pytest with warnings as errors
+        run: python -m pytest -W error -q tests
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Forbidden tactics
+        run: |
+          ! grep -nE "\bsorry\b|\badmit\b|native_decide" lean/YM278.lean
+      - name: Layer (d) Lean, Init only, warnings as errors
+        run: |
+          cd lean
+          lean --version
+          lean -DwarningAsError=true YM278.lean | tee ../d.log
+          ! grep -E "sorryAx|Classical.choice|ofReduceBool" ../d.log
